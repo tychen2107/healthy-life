@@ -8,6 +8,18 @@ export const MODULES=[
 {id:'med',name:'用藥紀錄',icon:'med',tone:1,desc:'藥品與提醒'},
 {id:'cycle',name:'生理週期',icon:'cycle',tone:4,desc:'週期與感受'},
 {id:'profile',name:'個人健康檔案',icon:'profile',tone:0,desc:'過敏、病史、疫苗'},...EXTRA];
+// Independent, per-member home highlights. Stable keys are stored in settings.
+export const HOME_FOCUS_OPTIONS=[
+ ...MODULES.flatMap(m=>m.id==='body'?[{id:'weight',name:'體重',icon:'body'},{id:'composition',name:'身體組成',icon:'body'},m]:[m]),
+ {id:'vaccine',name:'疫苗接種',icon:'profile'}
+];
+export const HOME_FOCUS_DEFAULT=['bp','weight','talk'];
+export function normalizeHomeFocus(ids){return Array.isArray(ids)?[...new Set(ids.filter(id=>HOME_FOCUS_OPTIONS.some(m=>m.id===id)))]:[]}
+export function homeFocusFor(settings,profileId){
+ const map=settings.homeFocusByProfile;
+ if(map&&Object.hasOwn(map,profileId)&&Array.isArray(map[profileId]))return normalizeHomeFocus(map[profileId]);
+ return HOME_FOCUS_DEFAULT.filter(id=>!settings.hidden.includes(id==='weight'?'body':id));
+}
 export const BODY=[
 ['height','身高','cm'],['weight','體重','kg'],['fat','體脂率','%'],['muscle','肌肉量','kg'],['muscleRate','肌肉率','%'],['skeletal','骨骼肌量','kg'],['skeletalRate','骨骼肌率','%'],['bone','骨量','kg'],['visceral','內臟脂肪等級','級'],['subfat','皮下脂肪率','%'],['water','身體水分率','%'],['waterMass','身體水分重量','kg'],['bmr','基礎代謝率','kcal'],['bodyAge','身體年齡','歲'],['chest','胸圍','cm'],['waist','腰圍','cm'],['hip','臀圍','cm'],['thigh','大腿圍','cm'],['arm','手臂圍','cm']];
 export const DERIVED=[['bmi','BMI',''],['fatMass','體脂肪重量','kg'],['leanMass','瘦體重','kg'],['leanRate','瘦體重比例','%'],['whr','腰臀比','']];
@@ -15,7 +27,7 @@ export const BP=[['sys','收縮壓','mmHg'],['dia','舒張壓','mmHg'],['pulse',
 export const LABS=[['空腹血糖','mg/dL'],['糖化血色素','%'],['總膽固醇','mg/dL'],['LDL-C','mg/dL'],['HDL-C','mg/dL'],['三酸甘油脂','mg/dL'],['AST（GOT）','U/L'],['ALT（GPT）','U/L'],['肌酸酐','mg/dL'],['eGFR','mL/min/1.73m²'],['尿酸','mg/dL'],['血紅素','g/dL'],['白血球','10³/μL'],['血小板','10³/μL']];
 export const CATEGORIES=[['睡眠','sleep'],['精神','energy'],['腸胃','gut'],['疼痛','pain'],['皮膚','skin'],['生理','period'],['其他','other']];
 export const THEMES=[['sage','鼠尾草綠','#6c876e','#e6eee1'],['blue','霧藍','#64889b','#e4edf2'],['pink','杏桃粉','#b47e77','#f5e6e1'],['lavender','淡藕紫','#8b7da4','#eee8f4'],['tea','奶茶色','#9b805e','#f3ece1']];
-export const DEFAULTS={title:'健康人森',subtitle:'人生漫長，身體健康',hideTitle:false,hideSubtitle:false,theme:'sage',dateStyle:'roc',order:MODULES.map(m=>m.id),hidden:[...EXTRA_IDS],largeText:false,localNotify:false,privateNotify:true,categories:CATEGORIES.map(([name,icon])=>({name,icon,hidden:false})),bodyCustom:[],bodyHidden:[],bodyCommon:['height','weight','fat','muscle','bone','visceral','water'],labCustom:[],reminders:[]};
+export const DEFAULTS={title:'健康人森',subtitle:'人生漫長，身體健康',hideTitle:false,hideSubtitle:false,theme:'sage',dateStyle:'roc',order:MODULES.map(m=>m.id),hidden:[...EXTRA_IDS],largeText:false,localNotify:false,privateNotify:true,categories:CATEGORIES.map(([name,icon])=>({name,icon,hidden:false})),bodyCustom:[],bodyHidden:[],bodyCommon:['height','weight','fat','muscle','bone','visceral','water'],labCustom:[],reminders:[],homeFocusByProfile:{}};
 export const uid=()=>crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 export const clone=x=>JSON.parse(JSON.stringify(x));
 export const localDate=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
@@ -26,7 +38,7 @@ export const number=v=>v==null||String(v).trim()===''?null:Number.isFinite(Numbe
 export const rounded=(v,d=1)=>Math.round(v*10**d)/10**d;
 export function avgBP(readings=[]){let out={};for(const [key] of BP){let v=readings.map(r=>number(r[key])).filter(x=>x!==null);if(v.length)out[key]=rounded(v.reduce((a,b)=>a+b,0)/v.length,1)}return out}
 export function derivedBody(values={},height=null){let v=Object.fromEntries(Object.entries(values).map(([k,x])=>[k,number(x)])),out={};let h=v.height??number(height);if(v.weight>0&&h>0)out.bmi=rounded(v.weight/(h/100)**2);if(v.weight>0&&v.fat>=0&&v.fat<=100&&v.fat!==null){out.fatMass=rounded(v.weight*v.fat/100);out.leanMass=rounded(v.weight*(1-v.fat/100));out.leanRate=rounded(100-v.fat)}if(v.waist>0&&v.hip>0)out.whr=rounded(v.waist/v.hip,2);return out}
-export function settingsOf(store){let raw=store.docs.settings?.deleted?{}:store.docs.settings?.payload||{},s={...clone(DEFAULTS),...raw};let order=Array.isArray(raw.order)?raw.order.filter(id=>MODULES.some(m=>m.id===id)):DEFAULTS.order;let missing=MODULES.map(m=>m.id).filter(id=>!order.includes(id));s.order=[...new Set([...order,...missing])];s.hidden=[...new Set([...(Array.isArray(raw.hidden)?raw.hidden:DEFAULTS.hidden),...missing.filter(id=>EXTRA_IDS.includes(id))])];return s}
+export function settingsOf(store){let raw=store.docs.settings?.deleted?{}:store.docs.settings?.payload||{},s={...clone(DEFAULTS),...raw};let order=Array.isArray(raw.order)?raw.order.filter(id=>MODULES.some(m=>m.id===id)):DEFAULTS.order;let missing=MODULES.map(m=>m.id).filter(id=>!order.includes(id));s.order=[...new Set([...order,...missing])];s.hidden=[...new Set([...(Array.isArray(raw.hidden)?raw.hidden:DEFAULTS.hidden),...missing.filter(id=>EXTRA_IDS.includes(id))])];s.homeFocusByProfile=Object.fromEntries(Object.entries(raw.homeFocusByProfile&&typeof raw.homeFocusByProfile==='object'&&!Array.isArray(raw.homeFocusByProfile)?raw.homeFocusByProfile:{}).filter(([id,ids])=>Array.isArray(ids)).map(([id,ids])=>[id,normalizeHomeFocus(ids)]));return s}
 export const itemsOf=(store,kind)=>Object.entries(store.docs).filter(([id,d])=>!d.deleted&&d.payload?.kind===kind).map(([id,d])=>({...d.payload,id,modified:d.modified}));
 export function profilesOf(store){return itemsOf(store,'profile').sort((a,b)=>a.created-b.created)}
 export function recordsOf(store,profileId,type){return itemsOf(store,'record').filter(x=>x.profileId===profileId&&(!type||x.type===type)).sort((a,b)=>(b.date+'T'+(b.time||'')).localeCompare(a.date+'T'+(a.time||''))||b.modified-a.modified)}

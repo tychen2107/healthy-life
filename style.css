@@ -5,3 +5,23 @@
 h1,h2,h3{font-family:"LXGW WenKai TC","KaiTi","BiauKai","Noto Serif TC","Noto Serif CJK TC",serif}.btn:disabled{opacity:.55;cursor:wait}.brand img{mix-blend-mode:multiply}
 .sync-tag{display:block;font-size:.72rem;margin-top:5px;color:var(--muted);overflow-wrap:anywhere}.hero>div{min-width:0}.hero img{flex-shrink:0}
 html.large-text{font-size:19px}html.large-text input,html.large-text select,html.large-text textarea{font-size:1rem!important}html.large-text .btn,html.large-text button{min-height:48px}html.large-text .tile strong{font-size:1.03rem}html.large-text .muted,html.large-text small{font-size:.88rem}html.large-text .tile-grid{grid-template-columns:1fr}html.large-text .measure-grid{grid-template-columns:1fr}.tile-grid+.btn.full{margin-top:12px}.row input[type=search]{min-width:0;flex:1}
+
+/* Independent home highlights */
+.focus-content{margin:12px 0;align-items:flex-start}
+.focus-data{min-width:0;flex:1;overflow-wrap:anywhere}
+.focus-data>small{display:block}
+.focus-content .thumb{flex:none;align-self:center}
+.focus-text{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.home-focus .measure-grid{margin:12px 0}
+#focus-list{margin:8px 0 14px}
+.focus-row{gap:5px;min-height:48px}
+.focus-row .check{flex:1;min-width:0;gap:6px}
+.focus-row .cat-icon{flex-shrink:0}
+.focus-sort{display:flex;align-items:center;gap:1px;flex-shrink:0}
+.focus-sort .iconbtn{min-width:32px;padding:6px}
+.focus-row:not(.chosen) .focus-sort{display:none}
+.focus-grip{display:flex;align-items:center;justify-content:center;width:32px;height:44px;color:var(--muted);font-size:1.4rem;touch-action:none;cursor:grab;user-select:none}
+.focus-row.dragging{background:var(--accent-soft);border-radius:10px}
+.home-settings-group{margin:12px 0;border:1px solid var(--line);padding:11px;border-radius:14px}
+.home-settings-group>summary{font-weight:600;cursor:pointer}
+.home-settings-group[open]>summary{margin-bottom:12px}
