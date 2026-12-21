@@ -1,0 +1,4 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>本機 OCR</title></head><body><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script><script>
+let used=false;
+window.addEventListener('message',async e=>{if(used||e.source!==parent||!e.data?.job||!(e.data.file instanceof Blob))return;used=true;let job=e.data.job;const emit=(type,extra={})=>parent.postMessage({type,job,...extra},'*');let worker;try{if(!window.Tesseract)throw Error();worker=await Tesseract.createWorker('eng+chi_tra',1,{logger:m=>emit('progress',{progress:m.progress||0})});let result=await worker.recognize(e.data.file);emit('done',{text:result.data.text})}catch(e){emit('error')}finally{await worker?.terminate()}});
+</script></body></html>
