@@ -1,11 +1,11 @@
-# 健康人森 v1.1.0
+# 健康人森 v1.2.0
 人生漫長，身體健康
 
 ## 部署（GitHub Pages）
 1. 將 ZIP 解壓縮，將資料夾內的所有檔案（全部位於同一層，不需建立資料夾）上傳至 tychen2107/healthy-life 的 main 分支根目錄，並 Commit。
 2. Repository → Settings → Pages → Deploy from a branch，選 main / (root)，Save。
 3. Firebase 專案選擇 **my-little-universe-e9327**（生活星球，不是亭有錢途）。
-4. Firestore Database → Rules：完整貼上隨附的 firestore.rules 並 Publish。已逐字保留使用者提供的 villages 權限邏輯，新增 healthyLife/{uid}/items/{itemId} 路徑。若 Firebase Console 上原有規則之後已修改，請先合併最新規則，勿覆蓋新設定。
+4. 首次部署才需要 Firestore Database → Rules：完整貼上隨附的 firestore.rules 並 Publish。已逐字保留使用者提供的 villages 權限邏輯，新增 healthyLife/{uid}/items/{itemId} 路徑。若 Firebase Console 上原有規則之後已修改，請先合併最新規則，勿覆蓋新設定。
 5. Authentication → Sign-in method：確認 Google 已啟用。Authentication → Settings → Authorized domains：確認 tychen2107.github.io 存在（原生活星球通常已使用相同網域，實際狀態請確認）。
 6. 開啟 https://tychen2107.github.io/healthy-life/，先用免登入模式新增一筆測試紀錄，再 Google 登入。同意時複製本機資料至目前帳號，等候同步。另開另一個瀏覽器或裝置登入同一帳號，確認紀錄及附件完整後，再開始輸入正式健康資料。
 7. Chrome 選單 → 安裝應用程式／新增至主畫面。首次開啟須在線，待離線快取完成再測試飛航模式。
@@ -42,3 +42,11 @@
 ## 測試狀態
 已完成 JS 語法檢查、舊版資料模型測試，以及 v1.1.0 新增八種表單的實際處理函式／模擬 DOM 測試、血糖時段、血氧缺值、跨午夜睡眠、領藥次數驗證、提醒日期邊界（月末、閏年、完成狀態）、首頁設定相容、1500 筆模擬紀錄與兩成員分隔、歷史修改刪除、備份還原、實際驗證 XLSX 可開啟及重複檢查多列保留、靜態 PWA 檔案檢查。資料皆為模擬值，未使用使用者真實紀錄。
 測試環境 Chromium 執行檔缺失，遠端瀏覽器亦無法連到本機測試網址，因此未完成實際瀏覽器畫面及離線操作測試。Google 登入、Firebase 真實同步、OCR、手機安裝、行事曆與 PDF 列印也需部署後實測。程式為可部署的第一版，並非已驗證上線版本。
+
+## v1.2.0 更新
+- 手機返回：功能頁按返回會回首頁；表單開啟時先關閉表單，有未儲存修改先確認。首頁再次返回仍可正常離開，以免攔住系統返回鍵。
+- Google 行事曆：設定 → Google 行事曆連動 → Google 授權 → 選擇現有且帳號擁有的行事曆。不新增行事曆、不讀其他日曆事件。提醒表單勾選「同步至 Google 行事曆」，完成連動後新增、修改、停用、刪除或單次完成便同步對應活動。已啟用的提醒不會因升級自動公開；需自行勾選。預設活動名稱僅為「健康提醒」，可在連動設定改成實際名稱。Google 行事曆端編輯不反寫。選擇解除連動會先移除本 App 已建立的活動，保留其他活動與本機提醒。
+- Google 授權一次性準備：前往 Google Cloud Console，選擇原生活星球專案 my-little-universe-e9327，啟用 Google Calendar API。如果 OAuth 同意畫面為測試模式，確認使用的 Google 帳號在測試使用者內，依 Google Cloud 提示完成同意畫面設定。原 Firebase Google 登入與健康人森 Firestore rules 不需變更。日曆使用獨立暫存 Firebase Auth session，不影響原先備份登入。Calendar scopes 為 calendar.calendarlist.readonly 與 calendar.events.owned；實際授權狀況可能受 Google OAuth 驗證與帳號政策限制。
+- 日曆 access token 僅保存在本次開啟頁面的記憶體；重新開啟或 50 分鐘後可能需要按「重新連結」。App 開啟時會提示到期，未同步的修改保留於提醒本機與雲端設定。離線、Google 授權過期、設定衝突時不會自動寫入 Calendar，恢復連線、完成健康設定同步並重新連動後再補同步。既有行程仍由 Google 行事曆通知，不是本 App 獨立背景推播。請在 Google 行事曆及 Android 設定開啟通知。
+- 請不要同時使用 ICS 匯入及自動連動同一提醒，舊 ICS 事件不由本 App 識別／管理。如需移除，請自行在行事曆刪除。
+- 測試：原有模型與八類表單回歸、模擬返回行為（含拒絕關閉修改中表單）、Google API 模擬（僅既有日曆、活動隱私、跨日、月末、增改刪停用、重連去重、刪除後重新啟用、其他活動保留、帳號不符與授權到期），均通過。Android 實機返回及 Google OAuth/API 真實連線須部署後驗證；未在真實帳號上新增或刪除活動。

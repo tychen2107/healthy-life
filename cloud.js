@@ -1,4 +1,4 @@
-const config={apiKey:'AIzaSyCgNAxk9RaTDu7lVP79aVmy6qCOgZyqlpM',authDomain:'my-little-universe-e9327.firebaseapp.com',projectId:'my-little-universe-e9327',storageBucket:'my-little-universe-e9327.firebasestorage.app',messagingSenderId:'429347127588',appId:'1:429347127588:web:ed97f0e4e3b9a7274fb3b1'};
+export const config={apiKey:'AIzaSyCgNAxk9RaTDu7lVP79aVmy6qCOgZyqlpM',authDomain:'my-little-universe-e9327.firebaseapp.com',projectId:'my-little-universe-e9327',storageBucket:'my-little-universe-e9327.firebasestorage.app',messagingSenderId:'429347127588',appId:'1:429347127588:web:ed97f0e4e3b9a7274fb3b1'};
 let promise;
 export function initCloud(){return promise||=setup().catch(e=>{promise=null;throw e})}
 async function setup(){
