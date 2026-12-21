@@ -84,5 +84,45 @@ export function reminderOccurrence(r,today,now='23:59'){
  if(!due||key===today&&r.time&&r.time>now||r.doneDate===key||r.doneDate===today)return null;
  return key;
 }
+// Most recent unpaid occurrence, or the next scheduled occurrence. Use
+// calendar-day arithmetic (UTC dates only) so month-end and DST never drift.
+export function reminderPreview(r,today,now='23:59'){
+ const dateOk=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(+parseDate(s))&&iso(parseDate(s))===s;
+ if(!r||r.enabled===false||!dateOk(r.date)||!dateOk(today)||r.end&&(!dateOk(r.end)||r.end<today))return null;
+ const time=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(r.time||'')?r.time:'00:00';
+ const repeat=r.repeat||'once',interval=Math.max(1,Math.min(365,Math.floor(Number(r.interval)||1))),base=parseDate(r.date);
+ const done=dateOk(r.doneDate)?r.doneDate:'';
+ const isDue=date=>date<today||date===today&&time<=now;
+ const make=date=>date&&(!r.end||date<=r.end)?{date,time,due:isDue(date),overdue:date<today}:null;
+ if(!['daily','weekly','monthly','yearly'].includes(repeat))return done>=r.date?null:make(r.date);
+ const dayStep=interval*(repeat==='weekly'?7:1),monthStep=interval*(repeat==='yearly'?12:1),byMonth=repeat==='monthly'||repeat==='yearly';
+ const at=n=>{
+  if(n<0)return null;
+  if(!byMonth)return iso(new Date(+base+n*dayStep*864e5));
+  const m=base.getUTCMonth()+n*monthStep,y=base.getUTCFullYear(),last=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+  return iso(new Date(Date.UTC(y,m,Math.min(base.getUTCDate(),last))));
+ };
+ const index=date=>{
+  const d=parseDate(date);
+  return byMonth?Math.floor(((d.getUTCFullYear()-base.getUTCFullYear())*12+d.getUTCMonth()-base.getUTCMonth())/monthStep):Math.floor((d-base)/(dayStep*864e5));
+ };
+ let n=index(today);if(n>=0&&!isDue(at(n)))n--;
+ const previous=at(n);
+ if(previous&&previous>done)return make(previous);
+ let next=Math.max(0,n+1);
+ if(done&&done>=r.date){let lastDone=index(done);if(lastDone>=0&&at(lastDone)>done)lastDone--;next=Math.max(next,lastDone+1)}
+ return make(at(next));
+}
+export function upcomingReminders(reminders,profileId,today,now){
+ return (reminders||[]).filter(r=>r.profileId===profileId).flatMap(r=>{const occurrence=reminderPreview(r,today,now);return occurrence?[{r,...occurrence}]:[]})
+ .sort((a,b)=>Number(b.due)-Number(a.due)||a.date.localeCompare(b.date)||a.time.localeCompare(b.time)||String(a.r.id).localeCompare(String(b.r.id)));
+}
 export function yearSummary(records,year){let rows=records.filter(r=>r.date?.startsWith(String(year)+'-')),counts={};for(let r of rows)counts[r.type]=(counts[r.type]||0)+1;return {total:rows.length,counts,rows}}
 export function searchRecords(records,q){let terms=String(q).trim().toLowerCase().split(/\s+/).filter(Boolean);return records.filter(r=>{let s=JSON.stringify(r).toLowerCase();return terms.every(t=>s.includes(t))})}
+
+// A display grouping by clock time, not a diagnostic interpretation.
+export function bpPeriodFor(time){
+ if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time||''))return '';
+ const hour=Number(time.slice(0,2));
+ return hour<5?'凌晨':hour<12?'早晨':hour<18?'午間':'晚上';
+}
