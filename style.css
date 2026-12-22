@@ -25,3 +25,8 @@ html.large-text{font-size:19px}html.large-text input,html.large-text select,html
 .home-settings-group{margin:12px 0;border:1px solid var(--line);padding:11px;border-radius:14px}
 .home-settings-group>summary{font-weight:600;cursor:pointer}
 .home-settings-group[open]>summary{margin-bottom:12px}
+
+.visit-config{display:grid;gap:12px}.visit-config p{margin:0}.visit-config fieldset{min-width:0;border:1px solid #dbe3d9;border-radius:13px;padding:8px 10px}.visit-config legend{font-size:.84rem;padding:0 4px}.visit-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr));gap:3px 10px}.visit-options .check{align-items:center;min-height:37px}.visit-options input,.visit-note-opt input{flex:none}.visit-note-opt{min-height:40px}.visit-config button:disabled{opacity:.45;cursor:default}
+#visit-screen-preview:empty{display:none}.visit-sheet{overflow-wrap:anywhere}.visit-sheet table{width:100%;table-layout:fixed;border-collapse:collapse}.visit-sheet th,.visit-sheet td{text-align:left;vertical-align:top;padding:.43em;border-bottom:1px solid #dee5de}.visit-sheet th:first-child{width:25%}.visit-sheet th:nth-child(2){width:21%}#visit-screen-preview{padding:10px;border:1px solid #dbe3d9;border-radius:12px;font-size:.86rem}#visit-screen-preview h1{font-size:1.13rem;margin:0 0 .5em}
+@media print{#print-area:has(.visit-sheet){padding:0}#print-area:has(.visit-sheet) .visit-sheet{page:visit-summary;font-size:10pt;line-height:1.4}#print-area .visit-sheet h1{font-size:16pt;margin:0 0 .4em}#print-area .visit-sheet thead{display:table-header-group}#print-area .visit-sheet tr{break-inside:auto}#print-area .visit-sheet p{margin:.3em 0 .6em}}
+@page visit-summary{size:auto;margin:12mm}
