@@ -1,4 +1,4 @@
-import {EXTRA, EXTRA_IDS, extraValues, extraMetadata} from './extra.js';
+import {EXTRA, EXTRA_IDS, extraValues, extraMetadata} from './extra.js?v=1.2.6';
 export const MODULES=[
 {id:'bp',name:'血壓與心率',icon:'bp',tone:0,desc:'血壓、脈搏'},
 {id:'body',name:'身體數值',icon:'body',tone:1,desc:'體重、身高、體組成'},
@@ -10,8 +10,8 @@ export const MODULES=[
 {id:'profile',name:'個人健康檔案',icon:'profile',tone:0,desc:'過敏、病史、疫苗'},...EXTRA];
 // Independent, per-member home highlights. Stable keys are stored in settings.
 export const HOME_FOCUS_OPTIONS=[
- ...MODULES.flatMap(m=>m.id==='body'?[{id:'weight',name:'體重',icon:'body'},{id:'composition',name:'身體組成',icon:'body'},m]:[m]),
- {id:'vaccine',name:'疫苗接種',icon:'profile'}
+ ...MODULES.flatMap(m=>m.id==='body'?[{id:'weight',name:'體重',icon:'body'},{id:'composition',name:'身體組成',icon:'composition'},m]:[m]),
+ {id:'vaccine',name:'疫苗接種',icon:'vaccine'}
 ];
 export const HOME_FOCUS_DEFAULT=['bp','weight','talk'];
 export function normalizeHomeFocus(ids){return Array.isArray(ids)?[...new Set(ids.filter(id=>HOME_FOCUS_OPTIONS.some(m=>m.id===id)))]:[]}

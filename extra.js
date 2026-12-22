@@ -1,13 +1,13 @@
 // Optional modules. Fields are intentionally not mandatory unless needed for a calculation.
 export const EXTRA=[
-{id:'glucose',name:'血糖紀錄',icon:'lab',tone:4,desc:'血糖與量測時段'},
-{id:'vitals',name:'體溫與血氧',icon:'bp',tone:0,desc:'體溫、血氧、心率'},
+{id:'glucose',name:'血糖紀錄',icon:'glucose',tone:4,desc:'血糖與量測時段'},
+{id:'vitals',name:'體溫與血氧',icon:'vitals',tone:0,desc:'體溫、血氧、心率'},
 {id:'sleep',name:'睡眠數據',icon:'sleep',tone:2,desc:'入睡、起床、睡眠時數'},
-{id:'vision',name:'視力紀錄',icon:'profile',tone:3,desc:'左右眼、度數、驗光'},
-{id:'hearing',name:'聽力紀錄',icon:'visit',tone:3,desc:'左右耳與檢查結果'},
-{id:'dental',name:'牙齒紀錄',icon:'visit',tone:1,desc:'洗牙、牙齒治療'},
-{id:'supplement',name:'營養補充品',icon:'med',tone:1,desc:'品名、服用紀錄'},
-{id:'prescription',name:'慢性處方箋',icon:'med',tone:4,desc:'領藥次數、下次領藥'}];
+{id:'vision',name:'視力紀錄',icon:'vision',tone:3,desc:'左右眼、度數、驗光'},
+{id:'hearing',name:'聽力紀錄',icon:'hearing',tone:3,desc:'左右耳與檢查結果'},
+{id:'dental',name:'牙齒紀錄',icon:'dental',tone:1,desc:'洗牙、牙齒治療'},
+{id:'supplement',name:'營養補充品',icon:'supplement',tone:1,desc:'品名、服用紀錄'},
+{id:'prescription',name:'慢性處方箋',icon:'prescription',tone:4,desc:'領藥次數、下次領藥'}];
 export const EXTRA_IDS=EXTRA.map(m=>m.id);
 export const STAGES=['未指定','空腹','飯前','飯後','睡前','其他'];
 // key, label, unit, kind, optional min/max (format constraints, not diagnostic ranges).
